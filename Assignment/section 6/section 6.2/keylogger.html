@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Keylogger Demo - Educational Purposes Only</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        h1 {
+            color: #cc0000;
+        }
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+            box-sizing: border-box;
+        }
+        #captured-output {
+            margin-top: 20px;
+            background-color: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 14px;
+            min-height: 80px;
+            border-radius: 5px;
+            word-wrap: break-word;
+        }
+        button {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background-color: #cc0000;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #990000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⚠️ Keylogger Demo</h1>
+
+    <div class="warning">
+        <strong>Educational Purpose Only.</strong>
+        This page demonstrates how JavaScript can capture keystrokes.
+        This technique is used by attackers to steal passwords and sensitive data.
+        <strong>Never use this on real websites without permission.</strong>
+    </div>
+
+    <label for="user-input">Type something in the box below:</label>
+    <input type="text" id="user-input" placeholder="Start typing here...">
+
+    <p>Keys captured so far:</p>
+    <div id="captured-output">[ waiting for input... ]</div>
+
+    <button onclick="clearLog()">Clear Log</button>
+
+    <script>
+        // Array to store all captured keys
+        var capturedKeys = [];
+
+        // Get the input field element
+        var inputField = document.getElementById("user-input");
+
+        // Get the output display element
+        var outputBox = document.getElementById("captured-output");
+
+        /*
+         * SECURITY IMPLICATION:
+         * The 'keydown' event fires every time the user presses a key.
+         * Attackers inject code like this into legitimate websites
+         * to silently record passwords, credit card numbers, etc.
+         * The data can then be sent to an attacker's server using
+         * an HTTP request (fetch/XMLHttpRequest) without the user knowing.
+         */
+        inputField.addEventListener("keydown", function(event) {
+            var key = event.key;
+
+            // Record the key pressed
+            capturedKeys.push(key);
+
+            // Update the display
+            outputBox.textContent = capturedKeys.join(" | ");
+        });
+
+        // Function to clear the captured log
+        function clearLog() {
+            capturedKeys = [];
+            outputBox.textContent = "[ log cleared ]";
+            inputField.value = "";
+        }
+    </script>
+
+    <hr>
+    <h3>How this works:</h3>
+    <ul>
+        <li>JavaScript listens for the <code>keydown</code> event on the input field.</li>
+        <li>Every key pressed is stored in an array called <code>capturedKeys</code>.</li>
+        <li>The captured keys are displayed on the screen in real time.</li>
+        <li>In a real attack, instead of displaying the keys, an attacker would silently
+            send them to a remote server using <code>fetch()</code> or <code>XMLHttpRequest</code>.</li>
+    </ul>
+
+    <h3>Security Implications:</h3>
+    <ul>
+        <li>This is called a <strong>keylogger</strong> attack.</li>
+        <li>If injected via XSS, it can steal usernames and passwords.</li>
+        <li>Protection: Use Content Security Policy (CSP) headers to block injected scripts.</li>
+        <li>Always sanitize and validate user input on websites to prevent XSS.</li>
+    </ul>
+
+</body>
+</html>
